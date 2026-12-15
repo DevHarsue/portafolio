@@ -10,7 +10,7 @@ export const contacto = {
   linkedin: 'https://www.linkedin.com/in/harwing-martinez-6b92a42b7',
   github: 'https://github.com/DevHarsue',
   itchio: 'https://devharsue.itch.io',
-  web: '', // TODO: dominio del portafolio cuando exista (p. ej. https://harwing.dev)
+  web: 'https://portafolio.harwing.workers.dev',
   ubicacion: { es: 'Táchira, Venezuela · UTC−4 · remoto', en: 'Táchira, Venezuela · UTC−4 · remote' },
 };
 

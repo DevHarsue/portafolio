@@ -1,6 +1,6 @@
 # Portafolio de Harwing Martínez
 
-Sitio tipo CV en Astro 7 (100 % estático), desplegado gratis en Cloudflare Workers.
+Sitio tipo CV en Astro 7 (100 % estático), desplegado gratis en Cloudflare Workers: https://portafolio.harwing.workers.dev
 
 | Comando | Qué hace |
 |---|---|
