@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import { contacto, type Idioma } from '../data/perfil';
+
+interface Props {
+  idioma: Idioma;
+  titulo: string;
+  descripcion: string;
+  /** Ruta equivalente en el otro idioma, para hreflang. */
+  alterna: string;
+}
+const { idioma, titulo, descripcion, alterna } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
+const otra = new URL(alterna, Astro.site).href;
+---
+<!doctype html>
+<html lang={idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="author" content={contacto.nombre} />
+    <link rel="canonical" href={canonica} />
+    <link rel="alternate" hreflang={idioma} href={canonica} />
+    <link rel="alternate" hreflang={idioma === 'es' ? 'en' : 'es'} href={otra} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content={idioma === 'es' ? 'es_VE' : 'en_US'} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={titulo} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Aplica el tema guardado antes de pintar, para evitar un destello.
+      const t = localStorage.getItem('tema');
+      if (t) document.documentElement.dataset.tema = t;
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">{idioma === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
+    <slot />
+  </body>
+</html>

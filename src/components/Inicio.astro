@@ -1,0 +1,642 @@
+---
+import Base from '../layouts/Base.astro';
+import Traza from './Traza.astro';
+import { contacto, contenido, ruta, tiendasHablia, type Idioma } from '../data/perfil';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const c = contenido[idioma];
+const t = c.textos;
+const pdf = idioma === 'es' ? '/harwing-martinez-cv.pdf' : '/harwing-martinez-cv-en.pdf';
+const ubicacion = contacto.ubicacion[idioma];
+
+const redes = [
+  { nombre: 'GitHub', url: contacto.github, d: 'M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z' },
+  { nombre: 'LinkedIn', url: contacto.linkedin, d: 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z' },
+  { nombre: 'itch.io', url: contacto.itchio, d: 'M3.13 1.34C2.08 1.97.02 4.33 0 4.95v1.03c0 1.3 1.22 2.45 2.33 2.45 1.33 0 2.44-1.1 2.44-2.41 0 1.31 1.07 2.41 2.4 2.41 1.33 0 2.36-1.1 2.36-2.41 0 1.31 1.14 2.41 2.47 2.41h.02c1.33 0 2.47-1.1 2.47-2.41 0 1.31 1.03 2.41 2.36 2.41 1.33 0 2.4-1.1 2.4-2.41 0 1.31 1.11 2.41 2.44 2.41C22.78 8.43 24 7.28 24 5.98V4.95c-.02-.62-2.08-2.98-3.13-3.61-3.27-.12-5.53-.14-8.87-.14-3.34 0-7.9.05-8.87.14Zm6.34 6.45a2.75 2.75 0 0 1-4.76 0 2.76 2.76 0 0 1-2.38 1.37c-.26 0-.53-.07-.75-.15-.31 3.25-.37 6.35-.37 7.45v1.06c0 3.12 3.6 4.58 7.12 4.69 3.53.13 7.31-.24 8.57-.29 1.26-.05 4.98-.66 4.98-4.4v-1.06c0-1.1-.06-4.2-.37-7.45-.22.08-.49.15-.75.15a2.76 2.76 0 0 1-2.38-1.37 2.75 2.75 0 0 1-4.75 0 2.75 2.75 0 0 1-2.38 1.37H12a2.75 2.75 0 0 1-2.38-1.37h-.15ZM7.8 10.97c.87 0 1.66 0 2.6 1.04.76-.08 1.54-.12 2.3-.12.77 0 1.55.04 2.3.12.96-1.04 1.74-1.04 2.6-1.04.42 0 2.06 0 3.21 3.22l1.23 4.42c.91 3.29-.29 3.37-1.79 3.37-2.22-.08-3.45-1.7-3.45-3.31-1.23.2-2.65.3-4.1.3s-2.88-.1-4.11-.3c0 1.61-1.23 3.23-3.45 3.31-1.5 0-2.7-.08-1.79-3.37l1.23-4.42C5.75 10.97 7.38 10.97 7.8 10.97ZM12 13.5s-2.38 2.19-2.8 2.97l1.56-.06v1.37c0 .07.6.04 1.24.01.64.03 1.24.06 1.24-.01v-1.37l1.56.06c-.42-.78-2.8-2.97-2.8-2.97Z' },
+];
+---
+<Base
+  idioma={idioma}
+  titulo={`${contacto.nombre} · ${c.titulo}`}
+  descripcion={c.lema}
+  alterna={ruta(t.otroIdioma)}
+>
+  <div class="controles">
+    <a href={ruta(t.otroIdioma)} hreflang={t.otroIdioma} lang={t.otroIdioma}>{t.cambiarIdioma}</a>
+    <button type="button" class="tema" data-tema-boton aria-label={t.tema} title={t.tema}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9A9 9 0 0 0 12 3Zm0 16V5a7 7 0 0 1 0 14Z" fill="currentColor" /></svg>
+    </button>
+  </div>
+
+  <div class="marco">
+    <header class="identidad">
+      <p class="disponible"><span aria-hidden="true"></span>{c.disponible}</p>
+      <h1>{contacto.nombre}</h1>
+      <p class="rol">{c.titulo}</p>
+      <p class="lema">{c.lema}</p>
+
+      <div class="acciones">
+        <a class="boton principal" href={pdf} download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          {t.descargarCV}
+        </a>
+        {contacto.email && (
+          <button type="button" class="boton" data-copiar={contacto.email} data-copiado={t.copiado}>{t.copiarEmail}</button>
+        )}
+      </div>
+
+      <nav class="indice" aria-label={idioma === 'es' ? 'Secciones' : 'Sections'}>
+        <ul>
+          {c.nav.map((n) => <li><a href={`#${n.id}`} data-enlace={n.id}>{n.texto}</a></li>)}
+        </ul>
+      </nav>
+
+      <ul class="redes">
+        {redes.map((r) => (
+          <li>
+            <a href={r.url} rel="me noopener" target="_blank" aria-label={r.nombre} title={r.nombre}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={r.d} fill="currentColor" /></svg>
+            </a>
+          </li>
+        ))}
+        <li class="lugar">{ubicacion}</li>
+      </ul>
+    </header>
+
+    <main id="contenido" class="contenido">
+      <Traza idioma={idioma} titulo={t.traza} repetir={t.repetir} />
+
+      <section id="sobre-mi" aria-labelledby="t-sobre-mi">
+        <h2 id="t-sobre-mi">{c.nav[0].texto}</h2>
+        {c.sobreMi.map((p) => <p>{p}</p>)}
+      </section>
+
+      <section id="experiencia" aria-labelledby="t-experiencia">
+        <h2 id="t-experiencia">{c.nav[1].texto}</h2>
+        {c.experiencia.map((e) => (
+          <article class="trabajo">
+            <p class="periodo">{e.periodo}</p>
+            <div>
+              <h3>
+                {e.rol}
+                <span class="empresa">{e.url ? <a href={e.url} target="_blank" rel="noopener">{e.empresa}</a> : e.empresa}</span>
+              </h3>
+              <p>{e.resumen}</p>
+              <ul class="logros">{e.logros.map((l) => <li>{l}</li>)}</ul>
+              {e.resultado && (
+                <p class="resultado"><strong>{t.resultado}:</strong> {e.resultado}</p>
+              )}
+              <ul class="etiquetas">{e.stack.map((s) => <li>{s}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+
+        <div class="capturas" role="group" aria-label="Hablia Care · Hablia Sport">
+          {c.capturas.map((img) => (
+            <img src={img.src} alt={img.alt} width="600" height="1299" loading="lazy" decoding="async" />
+          ))}
+        </div>
+        <p class="tiendas">
+          {c.appsEnTiendas}{' '}
+          {tiendasHablia.map((l, i) => (
+            <>
+              <a href={l.url} target="_blank" rel="noopener">{l.texto}</a>{i < tiendasHablia.length - 1 ? ' · ' : ''}
+            </>
+          ))}
+        </p>
+      </section>
+
+      <section id="proyectos" aria-labelledby="t-proyectos">
+        <h2 id="t-proyectos">{c.nav[2].texto}</h2>
+        <ul class="lista">
+          {c.proyectos.map((p) => (
+            <li>
+              <p class="periodo">{p.anio}</p>
+              <div>
+                <h3>{p.nombre}</h3>
+                {p.etiqueta && <p class="contexto">{p.etiqueta}</p>}
+                <p>{p.descripcion}</p>
+                {p.enlaces && (
+                  <p class="enlaces">
+                    {p.enlaces.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.texto}</a>)}
+                  </p>
+                )}
+                <ul class="etiquetas">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="juegos" aria-labelledby="t-juegos">
+        <h2 id="t-juegos">{c.nav[3].texto}</h2>
+        <p>
+          {c.juegos.intro}{' '}
+          <a href={contacto.itchio} target="_blank" rel="noopener">itch.io/devharsue</a>
+        </p>
+        <ul class="lista">
+          {c.juegos.lista.map((p) => (
+            <li>
+              <p class="periodo">{p.anio}</p>
+              <div>
+                <h3>{p.nombre}</h3>
+                {p.etiqueta && <p class="contexto">{p.etiqueta}</p>}
+                <p>{p.descripcion}</p>
+                {p.enlaces && (
+                  <p class="enlaces">
+                    {p.enlaces.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.texto}</a>)}
+                  </p>
+                )}
+                <ul class="etiquetas">{p.stack.map((s) => <li>{s}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="formacion" aria-labelledby="t-formacion">
+        <h2 id="t-formacion">{c.nav[4].texto}</h2>
+        {c.educacion.map((e) => (
+          <p class="estudio"><strong>{e.titulo}</strong><br />{e.lugar}{e.periodo && <><br /><span class="nota-estudio">{e.periodo}</span></>}</p>
+        ))}
+        <dl class="habilidades">
+          {c.habilidades.map((h) => (
+            <div>
+              <dt>{h.grupo}</dt>
+              <dd>{h.items.join(', ')}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>{idioma === 'es' ? 'Idiomas' : 'Languages'}</dt>
+            <dd>{c.idiomas.join(' · ')}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="contacto" aria-labelledby="t-contacto">
+        <h2 id="t-contacto">{t.contactoTitulo}</h2>
+        <p>{t.contactoTexto}</p>
+        <div class="acciones">
+          <a class="boton principal" href={contacto.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+          {contacto.email && <a class="boton" href={`mailto:${contacto.email}`}>{contacto.email}</a>}
+          <a class="boton" href={ruta(idioma, '/cv')}>{t.verCV}</a>
+        </div>
+      </section>
+
+      <footer class="pie">{t.hecho}</footer>
+    </main>
+  </div>
+  <p class="aviso" role="status" aria-live="polite" data-aviso></p>
+</Base>
+
+<style>
+  .marco {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .marco {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 4rem;
+      padding: 0 3rem;
+    }
+    .identidad {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 4.5rem 0 2.5rem;
+      /* Si la pantalla es muy baja, la columna se desplaza sola en vez de cortar contenido. */
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .contenido {
+      padding: 5.5rem 0 4rem;
+    }
+  }
+
+  /* ----- Columna de identidad ----- */
+  .identidad {
+    padding: 4.5rem 0 1rem;
+  }
+  /* Idioma y tema: siempre fijos arriba a la derecha de la ventana. */
+  .controles {
+    position: fixed;
+    top: 1rem;
+    right: 1.25rem;
+    z-index: 20;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.25rem 0.25rem 0.25rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--linea);
+    background: color-mix(in srgb, var(--papel) 85%, transparent);
+    backdrop-filter: blur(8px);
+    font-size: var(--t-s);
+  }
+  .tema {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    border: 0;
+    background: var(--superficie);
+    color: var(--tinta);
+    cursor: pointer;
+  }
+  .tema svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .tema:hover {
+    border-color: var(--tinta);
+  }
+  .disponible {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--t-s);
+    color: var(--tinta-2);
+    margin: 0 0 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .disponible {
+      margin-top: 0;
+    }
+  }
+  .disponible span {
+    flex-shrink: 0;
+    margin-left: 4px;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #1fa35c;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #1fa35c 22%, transparent);
+  }
+  h1 {
+    font-size: var(--t-xxl);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    font-variation-settings: 'wdth' 85;
+  }
+  .rol {
+    font-family: var(--f-display);
+    font-size: var(--t-l);
+    font-weight: 500;
+    margin: 0.75rem 0 1rem;
+  }
+  .lema {
+    color: var(--tinta-2);
+    max-width: 34ch;
+  }
+
+  .indice {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .indice {
+      display: block;
+      margin: 2.25rem 0 auto;
+      padding-bottom: 1.5rem;
+    }
+  }
+  /* Pantallas bajas: el índice se oculta para que el CV y las redes quepan sin desplazar. */
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .indice {
+      display: none;
+    }
+    .redes {
+      margin-top: auto;
+    }
+  }
+  .indice ul {
+    list-style: none;
+    display: grid;
+    gap: 0.25rem;
+  }
+  .indice a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+    text-decoration: none;
+    font-size: var(--t-s);
+    color: var(--tinta-2);
+  }
+  .indice a::before {
+    content: '';
+    width: 1.5rem;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.2s ease;
+  }
+  .indice a:hover,
+  .indice a[aria-current='true'] {
+    color: var(--tinta);
+  }
+  .indice a[aria-current='true']::before {
+    width: 3.5rem;
+    background: var(--acento);
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+  }
+  .redes {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .redes a {
+    display: block;
+    color: var(--tinta-2);
+  }
+  .redes a:hover {
+    color: var(--acento);
+  }
+  .redes svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .lugar {
+    font-size: var(--t-xs);
+    color: var(--tinta-2);
+  }
+
+  /* ----- Contenido ----- */
+  .contenido > section {
+    scroll-margin-top: 2rem;
+    margin-top: 5rem;
+  }
+  .contenido > :first-child {
+    margin-top: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .contenido > :first-child {
+      margin-top: 0;
+    }
+  }
+  h2 {
+    font-size: var(--t-xl);
+    margin-bottom: 1.5rem;
+  }
+  h3 {
+    font-size: var(--t-l);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.625rem;
+  }
+  .contenido p,
+  .logros {
+    max-width: 66ch;
+  }
+  .contenido > section > p {
+    color: var(--tinta-2);
+  }
+  #sobre-mi p:first-of-type {
+    color: var(--tinta);
+  }
+
+  .trabajo,
+  .lista > li {
+    display: grid;
+    gap: 0.25rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .trabajo,
+    .lista > li {
+      grid-template-columns: 7.5rem 1fr;
+    }
+  }
+  .periodo {
+    font-size: var(--t-xs);
+    color: var(--tinta-2);
+    padding-top: 0.4rem;
+    margin: 0;
+  }
+  .empresa {
+    display: block;
+    font-family: var(--f-texto);
+    font-size: var(--t-m);
+    font-weight: 500;
+    color: var(--tinta-2);
+    letter-spacing: 0;
+    margin-top: 0.25rem;
+  }
+  .trabajo p,
+  .lista p {
+    color: var(--tinta-2);
+  }
+  .logros {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.5rem;
+    color: var(--tinta-2);
+  }
+  .logros li::marker {
+    color: var(--acento);
+  }
+  .resultado {
+    margin: 1.25rem 0 0;
+    padding: 0.875rem 1rem;
+    border-left: 3px solid var(--acento);
+    background: var(--superficie);
+    border-radius: 0 var(--radio) var(--radio) 0;
+  }
+  .trabajo .resultado {
+    color: var(--tinta);
+  }
+
+  .capturas {
+    display: flex;
+    gap: 0.75rem;
+    margin: 2.5rem 0 0.75rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+  }
+  .capturas img {
+    flex: 0 0 auto;
+    width: 9.5rem;
+    height: auto;
+    border-radius: 12px;
+    scroll-snap-align: start;
+    background: var(--superficie);
+  }
+  @media (min-width: 1024px) {
+    .capturas {
+      overflow: visible;
+    }
+    .capturas img {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+  }
+  .tiendas {
+    font-size: var(--t-s);
+  }
+
+  .lista {
+    list-style: none;
+    display: grid;
+    gap: 2.5rem;
+  }
+  .enlaces {
+    display: flex;
+    gap: 1rem;
+    font-size: var(--t-s);
+    margin: 0;
+  }
+  .enlaces a {
+    color: var(--acento);
+    font-weight: 500;
+  }
+
+  .estudio {
+    color: var(--tinta-2);
+  }
+  .nota-estudio {
+    font-size: var(--t-s);
+  }
+  .lista .contexto {
+    margin: -0.25rem 0 0.5rem;
+    font-size: var(--t-s);
+    font-weight: 500;
+    color: var(--acento);
+  }
+  .estudio strong {
+    color: var(--tinta);
+    font-weight: 600;
+  }
+  .habilidades {
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .habilidades div {
+    display: grid;
+    gap: 0.125rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .habilidades div {
+      grid-template-columns: 9.5rem 1fr;
+    }
+  }
+  .habilidades dt {
+    font-weight: 600;
+    font-size: var(--t-s);
+  }
+  .habilidades dd {
+    margin: 0;
+    color: var(--tinta-2);
+    font-size: var(--t-s);
+  }
+
+  .contacto {
+    padding: 2rem;
+    border-radius: 18px;
+    background: var(--tinta);
+    color: var(--papel);
+  }
+  .contenido > .contacto > p {
+    color: color-mix(in srgb, var(--papel) 80%, var(--tinta));
+  }
+  .contacto .boton {
+    border-color: var(--papel);
+    color: var(--papel);
+  }
+  .contacto .boton.principal {
+    background: var(--papel);
+    color: var(--tinta);
+  }
+  .contacto .boton:hover {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: #fff;
+  }
+  .pie {
+    margin-top: 3rem;
+    font-size: var(--t-xs);
+    color: var(--tinta-2);
+  }
+
+  .aviso {
+    position: fixed;
+    left: 50%;
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.625rem 1rem;
+    border-radius: 999px;
+    background: var(--tinta);
+    color: var(--papel);
+    font-size: var(--t-s);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .aviso.visible {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  // Tema claro / oscuro.
+  document.querySelector('[data-tema-boton]')?.addEventListener('click', () => {
+    const raiz = document.documentElement;
+    const oscuroAhora =
+      raiz.dataset.tema === 'oscuro' ||
+      (!raiz.dataset.tema && matchMedia('(prefers-color-scheme: dark)').matches);
+    const nuevo = oscuroAhora ? 'claro' : 'oscuro';
+    raiz.dataset.tema = nuevo;
+    localStorage.setItem('tema', nuevo);
+  });
+
+  // Copiar email con un clic.
+  const aviso = document.querySelector<HTMLElement>('[data-aviso]');
+  for (const b of document.querySelectorAll<HTMLElement>('[data-copiar]')) {
+    b.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(b.dataset.copiar ?? '');
+      if (!aviso) return;
+      aviso.textContent = b.dataset.copiado ?? '';
+      aviso.classList.add('visible');
+      setTimeout(() => aviso.classList.remove('visible'), 1800);
+    });
+  }
+
+  // Índice: marca la sección visible.
+  const enlaces = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('[data-enlace]')].map((a) => [a.dataset.enlace, a]),
+  );
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        enlaces.forEach((a) => a.removeAttribute('aria-current'));
+        enlaces.get(e.target.id)?.setAttribute('aria-current', 'true');
+      }
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  );
+  enlaces.forEach((_, id) => {
+    const s = id && document.getElementById(id);
+    if (s) observador.observe(s);
+  });
+</script>

@@ -1,0 +1,238 @@
+---
+// CV de una página (A4), pensado para imprimir o exportar a PDF.
+// Se genera desde el mismo contenido que el portafolio: src/data/perfil.ts.
+import Base from '../layouts/Base.astro';
+import { contacto, contenido, ruta, type Idioma } from '../data/perfil';
+
+interface Props {
+  idioma: Idioma;
+}
+const { idioma } = Astro.props;
+const c = contenido[idioma];
+const t = c.textos;
+const es = idioma === 'es';
+const sinProtocolo = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '');
+---
+<Base
+  idioma={idioma}
+  titulo={`CV · ${contacto.nombre} · ${c.titulo}`}
+  descripcion={c.lema}
+  alterna={ruta(t.otroIdioma, '/cv')}
+>
+  <div class="barra">
+    <a href={ruta(idioma)}>{es ? '← Volver al portafolio' : '← Back to portfolio'}</a>
+    <a href={ruta(t.otroIdioma, '/cv')} hreflang={t.otroIdioma}>{t.cambiarIdioma}</a>
+    <button type="button" class="boton principal" onclick="window.print()">{t.imprimir}</button>
+  </div>
+
+  <main id="contenido" class="hoja">
+    <header>
+      <div>
+        <h1>{contacto.nombre}</h1>
+        <p class="rol">{c.titulo}</p>
+      </div>
+      <ul class="datos">
+        <li>{contacto.ubicacion[idioma]}</li>
+        {contacto.email && <li><a href={`mailto:${contacto.email}`}>{contacto.email}</a></li>}
+        <li><a href={contacto.linkedin}>{sinProtocolo(contacto.linkedin)}</a></li>
+        <li><a href={contacto.github}>{sinProtocolo(contacto.github)}</a></li>
+        {contacto.web && <li><a href={contacto.web}>{sinProtocolo(contacto.web)}</a></li>}
+      </ul>
+    </header>
+
+    <section>
+      <h2>{es ? 'Perfil' : 'Profile'}</h2>
+      <p>{c.sobreMi[0]} {c.sobreMi[1]}</p>
+    </section>
+
+    <section>
+      <h2>{c.nav[1].texto}</h2>
+      {c.experiencia.map((e) => (
+        <article>
+          <div class="cabeza">
+            <h3>{e.rol} <span>· {e.empresa}</span></h3>
+            <p class="fecha">{e.periodo}</p>
+          </div>
+          <p>{e.resumen}</p>
+          <ul>{e.logros.map((l) => <li>{l}</li>)}</ul>
+          {e.resultado && <p class="resultado"><strong>{t.resultado}:</strong> {e.resultado}</p>}
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>{es ? 'Proyectos seleccionados' : 'Selected projects'}</h2>
+      <ul class="proyectos">
+        {c.proyectos.slice(0, 4).map((p) => (
+          <li>
+            <strong>{p.nombre}.</strong>{p.etiqueta && <em> ({p.etiqueta.toLowerCase()})</em>} {p.descripcion.split('. ')[0]}. <span class="stack">{p.stack.slice(0, 5).join(', ')}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="columnas">
+      <section>
+        <h2>{es ? 'Habilidades' : 'Skills'}</h2>
+        <dl>
+          {c.habilidades.map((h) => (
+            <>
+              <dt>{h.grupo}</dt>
+              <dd>{h.items.join(', ')}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
+      <section>
+        <h2>{c.nav[4].texto}</h2>
+        {c.educacion.map((e) => (
+          <p><strong>{e.titulo}</strong><br />{e.lugar}</p>
+        ))}
+        <h2>{es ? 'Idiomas' : 'Languages'}</h2>
+        <p>{c.idiomas.join(' · ')}</p>
+      </section>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .barra {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 1.25rem;
+    font-size: var(--t-s);
+  }
+  .hoja {
+    --tinta: #1c1728;
+    --tinta-2: #5b5472;
+    --acento: #6b3fe0;
+    width: 210mm;
+    max-width: 100%;
+    min-height: 297mm;
+    margin: 0 auto 3rem;
+    padding: 11mm 13mm;
+    background: #fff;
+    color: var(--tinta);
+    font-size: 9pt;
+    line-height: 1.45;
+    box-shadow: 0 0 0 1px var(--linea);
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    padding-bottom: 4mm;
+    border-bottom: 2px solid var(--tinta);
+  }
+  h1 {
+    font-size: 25pt;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'wdth' 85;
+  }
+  .rol {
+    font-family: var(--f-display);
+    font-size: 12.5pt;
+    font-weight: 500;
+    margin: 1mm 0 0;
+    color: var(--acento);
+  }
+  .datos {
+    list-style: none;
+    text-align: right;
+    font-size: 8.4pt;
+    color: var(--tinta-2);
+  }
+  .datos a {
+    text-decoration: none;
+  }
+  h2 {
+    font-size: 11pt;
+    font-weight: 650;
+    margin: 4mm 0 1.6mm;
+    color: var(--tinta);
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 600;
+  }
+  h3 span {
+    font-weight: 500;
+    color: var(--tinta-2);
+  }
+  .cabeza {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 1mm;
+  }
+  .fecha {
+    margin: 0;
+    color: var(--tinta-2);
+    white-space: nowrap;
+    font-size: 8.6pt;
+  }
+  p {
+    margin: 0 0 1.5mm;
+  }
+  article ul,
+  .proyectos {
+    padding-left: 4mm;
+    display: grid;
+    gap: 1.1mm;
+  }
+  article li::marker {
+    color: var(--acento);
+  }
+  .resultado {
+    margin-top: 2mm;
+  }
+  .stack {
+    color: var(--tinta-2);
+  }
+  .columnas {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 8mm;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1mm 3mm;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    color: var(--tinta-2);
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  @media print {
+    .barra,
+    :global(.saltar) {
+      display: none;
+    }
+    :global(body) {
+      background: #fff;
+    }
+    .hoja {
+      margin: 0;
+      box-shadow: none;
+      min-height: auto;
+    }
+    a {
+      color: inherit;
+    }
+  }
+</style>

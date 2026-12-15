@@ -1,0 +1,197 @@
+---
+// Recreación de cómo un empleado de IA de Hablia atiende un mensaje real de WhatsApp.
+// Es el único elemento animado de la página: se reproduce una vez al cargar.
+import type { Idioma } from '../data/perfil';
+
+interface Props {
+  idioma: Idioma;
+  titulo: string;
+  repetir: string;
+}
+const { idioma, titulo, repetir } = Astro.props;
+
+const pasos =
+  idioma === 'es'
+    ? {
+        entrada: { quien: 'Andrea · WhatsApp', texto: '¡Hola! ¿Tienes cita mañana para corte y cepillado?', hora: '11:04 p. m.' },
+        traza: [
+          ['orquestador', 'intención: reservar → agente de atención'],
+          ['consultar_disponibilidad', 'mañana · corte + cepillado → 3 horarios'],
+          ['agendar_cita', '4:00 p. m. · con Carlos → confirmada'],
+        ],
+        salida: { texto: '¡Hola Andrea! Sí 😊 Te agendé mañana a las 4:00 p. m. con Carlos ✅', hora: '11:04 p. m.' },
+        nota: 'Recreación de una conversación de Hablia Care. Ocurre a las 11 p. m., sin nadie en el negocio.',
+      }
+    : {
+        entrada: { quien: 'Andrea · WhatsApp', texto: 'Hi! Any openings tomorrow for a cut and blow-dry?', hora: '11:04 PM' },
+        traza: [
+          ['orchestrator', 'intent: book → support agent'],
+          ['check_availability', 'tomorrow · cut + blow-dry → 3 slots'],
+          ['book_appointment', '4:00 PM · with Carlos → confirmed'],
+        ],
+        salida: { texto: 'Hi Andrea! Yes 😊 You’re booked tomorrow at 4:00 PM with Carlos ✅', hora: '11:04 PM' },
+        nota: 'A recreation of a Hablia Care conversation. It happens at 11 PM, with nobody at the shop.',
+      };
+---
+<figure class="traza" data-traza aria-label={titulo}>
+  <figcaption>
+    <span>{titulo}</span>
+    <button type="button" class="repetir" data-repetir>{repetir}</button>
+  </figcaption>
+
+  <ol class="pasos">
+    <li class="burbuja entrante" style="--i:0">
+      <span class="quien">{pasos.entrada.quien}</span>
+      {pasos.entrada.texto}
+      <span class="hora">{pasos.entrada.hora}</span>
+    </li>
+    {
+      pasos.traza.map(([herramienta, detalle], i) => (
+        <li class="nodo" style={`--i:${i + 1}`}>
+          <code>{herramienta}</code>
+          <span>{detalle}</span>
+        </li>
+      ))
+    }
+    <li class="burbuja saliente" style={`--i:${pasos.traza.length + 1}`}>
+      {pasos.salida.texto}
+      <span class="hora">{pasos.salida.hora} ✓✓</span>
+    </li>
+  </ol>
+  <p class="nota">{pasos.nota}</p>
+</figure>
+
+<style>
+  .traza {
+    margin: 0;
+    padding: 1.25rem;
+    border-radius: 18px;
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: var(--t-s);
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .repetir {
+    font: inherit;
+    font-size: var(--t-xs);
+    font-weight: 400;
+    color: var(--tinta-2);
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .repetir:hover {
+    color: var(--acento);
+  }
+  .pasos {
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .burbuja {
+    max-width: 82%;
+    padding: 0.625rem 0.875rem 0.5rem;
+    border-radius: 14px;
+    font-size: var(--t-s);
+    line-height: 1.45;
+  }
+  .entrante {
+    background: var(--burbuja-in);
+    border-top-left-radius: 4px;
+    justify-self: start;
+    box-shadow: 0 1px 0 var(--linea);
+  }
+  .saliente {
+    background: var(--burbuja-out);
+    border-top-right-radius: 4px;
+    justify-self: end;
+  }
+  .quien {
+    display: block;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--tinta-2);
+    margin-bottom: 0.125rem;
+  }
+  .hora {
+    display: block;
+    text-align: right;
+    font-size: 0.6875rem;
+    color: var(--tinta-2);
+    margin-top: 0.125rem;
+  }
+  /* La traza del agente: un camino vertical entre los dos mensajes. */
+  .nodo {
+    position: relative;
+    margin-left: 0.75rem;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+    border-left: 2px solid var(--acento);
+    font-size: var(--t-xs);
+    line-height: 1.4;
+    color: var(--tinta-2);
+  }
+  .nodo::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 0.55rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--superficie);
+    border: 2px solid var(--acento);
+  }
+  .nodo code {
+    display: block;
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    color: var(--tinta);
+  }
+  .nota {
+    margin: 1rem 0 0;
+    font-size: var(--t-xs);
+    color: var(--tinta-2);
+  }
+
+  /* Animación: cada paso aparece en orden. Sin JS o con movimiento reducido, se ve todo. */
+  .traza.anima .pasos > li {
+    animation: aparecer 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: calc(var(--i) * 0.7s + 0.3s);
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .traza.anima .pasos > li {
+      animation: none;
+    }
+    .repetir {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  for (const traza of document.querySelectorAll<HTMLElement>('[data-traza]')) {
+    const reproducir = () => {
+      traza.classList.remove('anima');
+      void traza.offsetWidth; // reinicia la animación
+      traza.classList.add('anima');
+    };
+    reproducir();
+    traza.querySelector('[data-repetir]')?.addEventListener('click', reproducir);
+  }
+</script>
